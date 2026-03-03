@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1400">
+<title>Fintech Payments Ecosystem Matrix — Polygon Labs</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  min-height: 100vh;
+  background: linear-gradient(145deg, #050A14 0%, #0A1628 50%, #0F1D32 100%);
+  font-family: 'DM Sans', 'Helvetica Neue', sans-serif;
+  color: #E2E8F0;
+  padding: 40px 24px;
+}
+
+/* ── Header ── */
+.header { max-width: 1200px; margin: 0 auto 48px; }
+.header-tag { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.header-tag-line { width: 32px; height: 3px; background: linear-gradient(90deg, #3B82F6, #8B5CF6); border-radius: 2px; }
+.header-tag-text { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #64748B; }
+h1 {
+  font-size: 36px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px;
+  background: linear-gradient(135deg, #F8FAFC 0%, #94A3B8 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.subtitle { font-size: 15px; color: #64748B; max-width: 640px; line-height: 1.5; }
+.legend { display: flex; gap: 24px; margin-top: 20px; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+.legend-dot-outline { width: 8px; height: 8px; border-radius: 2px; border: 1.5px dashed #F59E0B; }
+.legend-label { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: #64748B; }
+
+/* ── Matrix ── */
+.matrix { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 2px; }
+.category { padding: 20px 24px; border-left: 3px solid; transition: all 0.2s ease; }
+.category:first-child { border-radius: 8px 8px 0 0; }
+.category:last-child { border-radius: 0 0 8px 8px; }
+.cat-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.cat-header-left { display: flex; align-items: baseline; gap: 12px; }
+.cat-name { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+.cat-desc { font-size: 12px; color: #475569; font-style: italic; }
+.cat-count { font-family: 'Space Mono', monospace; font-size: 11px; color: #475569; background: rgba(255,255,255,0.04); padding: 2px 8px; border-radius: 4px; }
+.players { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ── Player Chips ── */
+.player {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 6px;
+  border: 1px solid; cursor: default;
+  transition: all 0.15s ease; position: relative;
+}
+.player-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.player-name { font-size: 13px; white-space: nowrap; }
+.player-badge {
+  font-size: 9px; font-family: 'Space Mono', monospace;
+  padding: 1px 5px; border-radius: 3px; letter-spacing: 0.5px;
+}
+
+/* Tiers */
+.player.tier-dominant { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); }
+.player.tier-dominant .player-dot { background: #22D3EE; }
+.player.tier-dominant .player-name { color: #FFFFFF; font-weight: 600; }
+
+.player.tier-major { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); }
+.player.tier-major .player-dot { background: #A78BFA; }
+.player.tier-major .player-name { color: #CBD5E1; }
+
+.player.tier-emerging { background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.06); }
+.player.tier-emerging .player-dot { background: #34D399; }
+.player.tier-emerging .player-name { color: #94A3B8; }
+
+/* Hover states */
+.player.dimmed { opacity: 0.3; }
+.player.highlighted { transform: scale(1.04); }
+
+/* ── Tooltip ── */
+.tooltip {
+  position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  background: #1E293B; border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px; padding: 8px 12px; z-index: 100;
+  white-space: nowrap; box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  display: none; flex-direction: column;
+}
+.tooltip.visible { display: flex; }
+.tooltip-label {
+  font-size: 10px; font-family: 'Space Mono', monospace;
+  color: #64748B; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;
+}
+.tooltip-item { font-size: 11px; font-weight: 500; line-height: 1.5; }
+.tooltip-arrow {
+  position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%) rotate(45deg);
+  width: 10px; height: 10px; background: #1E293B;
+  border: 1px solid rgba(255,255,255,0.1); border-top: none; border-left: none;
+}
+
+/* ── Insights ── */
+.insights {
+  max-width: 1200px; margin: 32px auto 0; padding: 20px 24px;
+  background: rgba(59, 130, 246, 0.06); border: 1px solid rgba(59, 130, 246, 0.15); border-radius: 8px;
+}
+.insights-tag { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #3B82F6; margin-bottom: 8px; }
+.insights-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.insight p { font-size: 13px; color: #94A3B8; margin: 0; line-height: 1.6; }
+.insight strong { color: #E2E8F0; }
+
+/* ── Footer ── */
+.footer {
+  max-width: 1200px; margin: 24px auto 0;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.footer-text { font-family: 'Space Mono', monospace; font-size: 10px; color: #334155; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-tag">
+    <div class="header-tag-line"></div>
+    <span class="header-tag-text">Polygon Labs · Sales Intelligence</span>
+  </div>
+  <h1>Fintech Payments Ecosystem</h1>
+  <p class="subtitle">Card value chain from networks to BaaS — who plays where, who overlaps, and where the stack is consolidating.</p>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#22D3EE"></div><span class="legend-label">Market Leader</span></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#A78BFA"></div><span class="legend-label">Established</span></div>
+    <div class="legend-item"><div class="legend-dot" style="background:#34D399"></div><span class="legend-label">Emerging</span></div>
+    <div class="legend-item"><div class="legend-dot-outline"></div><span class="legend-label">Hover = cross-layer presence</span></div>
+  </div>
+</div>
+
+<!-- Matrix (rendered by JS) -->
+<div class="matrix" id="matrix"></div>
+
+<!-- Key Observations -->
+<div class="insights">
+  <div class="insights-tag">Key Observations</div>
+  <div class="insights-grid">
+    <div class="insight"><p><strong>Vertical consolidation:</strong> Stripe, Adyen, and Checkout.com span acquiring, processing, and gateway layers — collapsing 3 vendors into 1 for merchants.</p></div>
+    <div class="insight"><p><strong>Issuer processing unbundling:</strong> Modern processors (Marqeta, Lithic, Highnote, Zeta) growing 5× faster than legacy (FIS, Fiserv, TSYS). Projected 50/50 market split by 2034.</p></div>
+    <div class="insight"><p><strong>BaaS recalibration:</strong> Post-Synapse, middleware players (Unit, Synctera, Treasury Prime) pivoting to compliance-first direct models under heightened regulatory scrutiny.</p></div>
+    <div class="insight"><p><strong>Stablecoin entry points:</strong> Acquirers (Stripe/Bridge) and processors (Fiserv/FIUSD) building stablecoin rails — creating integration surface for Polygon's Open Money Stack.</p></div>
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <span class="footer-text">INTERNAL USE · POLYGON LABS · MARCH 2026</span>
+  <span class="footer-text">Hover players with ×N to see cross-layer presence</span>
+</div>
+
+<script>
+// ── Data ──
+const CATEGORIES = [
+  { name: "Card Networks", color: "#0A1628", accent: "#3B82F6", description: "Scheme rails & transaction routing", players: [
+    { name: "Visa", tier: "dominant" }, { name: "Mastercard", tier: "dominant" },
+    { name: "American Express", tier: "major" }, { name: "Discover", tier: "major" },
+  ]},
+  { name: "Acquirers", color: "#0F1D32", accent: "#10B981", description: "Merchant underwriting, settlement & risk", players: [
+    { name: "Stripe", tier: "dominant" }, { name: "Adyen", tier: "dominant" },
+    { name: "Checkout.com", tier: "major" }, { name: "Worldpay", tier: "major" },
+    { name: "Nuvei", tier: "major" }, { name: "Paysafe", tier: "major" },
+    { name: "Fiserv", tier: "major" }, { name: "Global Payments", tier: "major" },
+    { name: "Shift4", tier: "emerging" }, { name: "Square (Block)", tier: "major" },
+  ]},
+  { name: "Processors", color: "#0A1628", accent: "#8B5CF6", description: "Authorization, clearing & settlement execution", players: [
+    { name: "Stripe", tier: "dominant" }, { name: "Adyen", tier: "dominant" },
+    { name: "Checkout.com", tier: "major" }, { name: "Fiserv (First Data)", tier: "major" },
+    { name: "FIS (Worldpay)", tier: "major" }, { name: "Global Payments (TSYS)", tier: "major" },
+    { name: "PayPal / Braintree", tier: "major" }, { name: "Square (Block)", tier: "major" },
+  ]},
+  { name: "Gateways", color: "#0F1D32", accent: "#F59E0B", description: "Secure data capture & transaction routing", players: [
+    { name: "Stripe", tier: "dominant" }, { name: "Adyen", tier: "dominant" },
+    { name: "Checkout.com", tier: "major" }, { name: "Braintree (PayPal)", tier: "major" },
+    { name: "Authorize.net", tier: "major" }, { name: "Cybersource (Visa)", tier: "major" },
+    { name: "dLocal", tier: "emerging" }, { name: "Spreedly", tier: "emerging" },
+  ]},
+  { name: "Issuer Processors", color: "#0A1628", accent: "#EC4899", description: "Card program processing & authorization engine", players: [
+    { name: "Marqeta", tier: "dominant" }, { name: "CoreCard", tier: "major" },
+    { name: "Galileo (SoFi)", tier: "major" }, { name: "i2c", tier: "major" },
+    { name: "Lithic", tier: "emerging" }, { name: "Highnote", tier: "emerging" },
+    { name: "Zeta", tier: "emerging" }, { name: "Stripe Issuing", tier: "emerging" },
+    { name: "Visa DPS", tier: "major" }, { name: "Pismo (Visa)", tier: "emerging" },
+  ]},
+  { name: "Issuing Banks (BIN Sponsors)", color: "#0F1D32", accent: "#14B8A6", description: "Charter holders, BIN sponsorship & regulatory wrapper", players: [
+    { name: "Cross River Bank", tier: "dominant" }, { name: "Lead Bank", tier: "major" },
+    { name: "WebBank", tier: "major" }, { name: "Sutton Bank", tier: "major" },
+    { name: "The Bancorp", tier: "major" }, { name: "Celtic Bank", tier: "major" },
+    { name: "Pathward (fka MetaBank)", tier: "major" }, { name: "Evolve Bank", tier: "major" },
+    { name: "Stride Bank", tier: "emerging" }, { name: "FinWise Bank", tier: "emerging" },
+    { name: "Coastal Community Bank", tier: "emerging" }, { name: "Blue Ridge Bank", tier: "emerging" },
+  ]},
+  { name: "Program Managers", color: "#0A1628", accent: "#F97316", description: "End-to-end card program ops, compliance & servicing", players: [
+    { name: "Tallied", tier: "emerging" }, { name: "Deserve", tier: "major" },
+    { name: "Cardless", tier: "major" }, { name: "Highnote", tier: "emerging" },
+    { name: "Imprint", tier: "emerging" }, { name: "Pesto", tier: "emerging" },
+    { name: "Brim", tier: "emerging" }, { name: "Increase", tier: "emerging" },
+    { name: "Marqeta", tier: "major" },
+  ]},
+  { name: "BaaS Middleware", color: "#0F1D32", accent: "#6366F1", description: "API orchestration layer connecting banks \u2194 fintechs", players: [
+    { name: "Unit", tier: "major" }, { name: "Treasury Prime", tier: "major" },
+    { name: "Synctera", tier: "major" }, { name: "Stripe Treasury", tier: "major" },
+    { name: "Increase", tier: "emerging" }, { name: "Modern Treasury", tier: "emerging" },
+    { name: "Column", tier: "emerging" },
+  ]},
+];
+
+// ── Build cross-layer index ──
+const playerCategories = {};
+CATEGORIES.forEach(cat => {
+  cat.players.forEach(p => {
+    if (!playerCategories[p.name]) playerCategories[p.name] = [];
+    playerCategories[p.name].push({ catName: cat.name, accent: cat.accent });
+  });
+});
+
+// ── Render ──
+const matrixEl = document.getElementById('matrix');
+const allPlayerEls = []; // { el, playerName, catName, accent }
+
+CATEGORIES.forEach((cat, idx) => {
+  const section = document.createElement('div');
+  section.className = 'category';
+  section.style.background = cat.color;
+  section.style.borderLeftColor = cat.accent;
+  if (idx === 0) section.style.borderRadius = '8px 8px 0 0';
+  if (idx === CATEGORIES.length - 1) section.style.borderRadius = '0 0 8px 8px';
+
+  // Header
+  const header = document.createElement('div');
+  header.className = 'cat-header';
+  header.innerHTML = `
+    <div class="cat-header-left">
+      <span class="cat-name" style="color:${cat.accent}">${cat.name}</span>
+      <span class="cat-desc">${cat.description}</span>
+    </div>
+    <span class="cat-count">${cat.players.length}</span>
+  `;
+  section.appendChild(header);
+
+  // Players
+  const playersWrap = document.createElement('div');
+  playersWrap.className = 'players';
+
+  cat.players.forEach(p => {
+    const chip = document.createElement('div');
+    chip.className = `player tier-${p.tier}`;
+    const count = playerCategories[p.name].length;
+    const isMulti = count > 1;
+
+    let badgeHTML = '';
+    if (isMulti) {
+      badgeHTML = `<span class="player-badge" style="color:${cat.accent};background:${cat.accent}15">\u00d7${count}</span>`;
+    }
+
+    chip.innerHTML = `
+      <div class="player-dot"></div>
+      <span class="player-name">${p.name}</span>
+      ${badgeHTML}
+      <div class="tooltip" id="tt-${CSS.escape(p.name)}-${idx}">
+        <span class="tooltip-label">Also in:</span>
+        ${playerCategories[p.name]
+          .filter(c => c.catName !== cat.name)
+          .map(c => `<span class="tooltip-item" style="color:${c.accent}">${c.catName}</span>`)
+          .join('')}
+        <div class="tooltip-arrow"></div>
+      </div>
+    `;
+
+    // Store reference
+    allPlayerEls.push({ el: chip, playerName: p.name, catName: cat.name, accent: cat.accent, isMulti });
+
+    // Hover interactivity
+    if (isMulti) {
+      chip.addEventListener('mouseenter', () => highlightPlayer(p.name, cat));
+      chip.addEventListener('mouseleave', clearHighlight);
+    }
+
+    playersWrap.appendChild(chip);
+  });
+
+  section.appendChild(playersWrap);
+  matrixEl.appendChild(section);
+});
+
+// ── Interactivity ──
+function highlightPlayer(name, sourceCat) {
+  allPlayerEls.forEach(({ el, playerName, accent, isMulti }) => {
+    if (playerName === name) {
+      el.classList.add('highlighted');
+      el.classList.remove('dimmed');
+      el.style.background = accent + '22';
+      el.style.borderColor = accent;
+      // Show tooltip
+      const tt = el.querySelector('.tooltip');
+      if (tt && tt.children.length > 2) tt.classList.add('visible'); // only if has "also in" items
+    } else {
+      el.classList.add('dimmed');
+      el.classList.remove('highlighted');
+      el.style.background = '';
+      el.style.borderColor = '';
+      const tt = el.querySelector('.tooltip');
+      if (tt) tt.classList.remove('visible');
+    }
+  });
+}
+
+function clearHighlight() {
+  allPlayerEls.forEach(({ el }) => {
+    el.classList.remove('highlighted', 'dimmed');
+    el.style.background = '';
+    el.style.borderColor = '';
+    const tt = el.querySelector('.tooltip');
+    if (tt) tt.classList.remove('visible');
+  });
+}
+</script>
+</body>
+</html>
